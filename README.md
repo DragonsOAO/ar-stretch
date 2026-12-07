@@ -44,6 +44,10 @@ node preview-server.mjs
 
 ## 網站部署
 
+網站支援 PWA：iPhone 使用 Safari 的「分享 → 加入主畫面」；Android 使用 Chrome 選單的「安裝應用程式／加到主畫面」。也可點掃描頁的「加入手機桌面」查看中文說明。Messenger 內建瀏覽器請先改用 Safari 或 Chrome 開啟。
+
+完整載入一次後，Service Worker 會快取介面、3D 人物、動畫與 AR 程式。桌面圖示以獨立視窗開啟；首次使用相機仍需允許權限。更新網站資源時，請同步調整 `sw.js` 的快取版本。
+
 這是純靜態網站，根目錄的 `index.html` 可供 GitHub Pages 或其他靜態網站服務使用。相機功能須透過 HTTPS 或本機 localhost 開啟；一般 HTTP 區網網址可能無法取得相機權限。
 
 尚未完成手機實機圖卡辨識測試。

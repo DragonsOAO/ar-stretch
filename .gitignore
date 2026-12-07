@@ -6,6 +6,9 @@
 !/styles.css
 !/app.js
 !/preview-server.mjs
+!/manifest.webmanifest
+!/sw.js
+!/pwa.js
 !/assets/
 /assets/*
 !/assets/stretch-coach.glb
@@ -14,6 +17,12 @@
 !/assets/camera_para.dat
 !/assets/hiro.patt
 !/assets/hiro.png
+!/assets/aframe-1.5.0.min.js
+!/assets/AFRAME-LICENSE.txt
+!/assets/icon-192.png
+!/assets/icon-512.png
+!/assets/icon-maskable-512.png
+!/assets/apple-touch-icon.png
 !/tools/
 /tools/*
 !/tools/build_ik_coach.py
@@ -23,3 +32,4 @@
 !/tools/verify_final_lessons.py
 !/tools/optimize_model.py
 !/tools/straighten_first_lesson.py
+!/tools/create_app_icons.ps1

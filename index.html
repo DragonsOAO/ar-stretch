@@ -4,11 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#081c22">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="伸展小教室">
   <title>銀髮伸展小教室</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <script src="assets/aframe-1.5.0.min.js"></script>
   <script src="assets/arjs-3.4.5.js"></script>
   <script src="app.js"></script>
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <section id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
@@ -56,6 +63,7 @@
         <h2>掃描 AR 圖卡</h2>
         <p id="cameraHelp">正式圖卡設定中，可先開啟本機示範。</p>
         <button id="demoMode" class="text-button" type="button">沒有圖卡？開啟本機示範</button>
+        <button id="installApp" class="text-button install-link hidden" type="button">加入手機桌面</button>
         </div>
       </div>
 
@@ -101,5 +109,10 @@
       </div>
     </section>
   </main>
+  <dialog id="installHelp" class="install-dialog" aria-labelledby="installHelpTitle">
+    <h2 id="installHelpTitle">加入手機桌面</h2>
+    <p id="installHelpText"></p>
+    <button id="closeInstallHelp" class="primary-button" type="button">知道了</button>
+  </dialog>
 </body>
 </html>
