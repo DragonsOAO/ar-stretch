@@ -13,7 +13,7 @@ arm.animation_data_create()
 for track in arm.animation_data.nla_tracks:
     track.mute = True
 
-bpy.ops.object.camera_add(location=(3, -4.6, 1.25) if '--angled' in sys.argv else (0, -4.6, 1.25))
+bpy.ops.object.camera_add(location=(4.6,0,1.25) if '--side' in sys.argv else (3, -4.6, 1.25) if '--angled' in sys.argv else (0, -4.6, 1.25))
 camera = bpy.context.object
 camera.data.type = 'ORTHO'
 camera.data.ortho_scale = 2.6

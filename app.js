@@ -118,6 +118,11 @@ AFRAME.registerComponent('coach-player', {
       }
       this.displayCamera.aspect=stage.width/height;
       this.displayCamera.updateProjectionMatrix();
+      // Frame the coach in the free area, but extend the frustum over the whole
+      // canvas so only the actual UI card covers it, not a renderer viewport edge.
+      this.displayCamera.projectionMatrix.elements[5] *= height/stage.height;
+      this.displayCamera.projectionMatrix.elements[9] = (top+bottom)/stage.height-1;
+      this.displayCamera.projectionMatrixInverse.copy(this.displayCamera.projectionMatrix).invert();
       const distance=Math.max(this.detail?2.45:3.3,(this.detail?1:1.6)/(2*Math.tan(35*Math.PI/360)*this.displayCamera.aspect))/this.userZoom;
       const alpha=1-Math.exp(-delta/300);
       const targetY=this.detail?1.12:.9;
@@ -127,7 +132,6 @@ AFRAME.registerComponent('coach-player', {
       this.displayRenderer.setViewport(0,0,stage.width,stage.height);
       this.displayRenderer.clear();
       if(this.el.getAttribute('visible')) {
-        this.displayRenderer.setViewport(0,stage.height-bottom,stage.width,height);
         this.displayRenderer.render(this.displayScene,this.displayCamera);
       }
     }
