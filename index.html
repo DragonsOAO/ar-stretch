@@ -42,7 +42,7 @@
       <!-- Image-marker tracking uses the camera, not device orientation sensors. -->
       <a-scene embedded xr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;cameraParametersUrl:assets/camera_para.dat;">
         <a-marker id="arMarker" type="pattern" url="assets/hiro.patt" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
-          <a-entity id="markerCoach" coach-player coach-model scale="0.55 0.55 0.55"></a-entity>
+          <a-entity id="markerCoach" coach-player coach-model visible="false" scale="0.55 0.55 0.55"></a-entity>
         </a-marker>
         <a-entity id="arCamera" camera look-controls="enabled:false" wasd-controls="enabled:false">
           <a-entity id="demoCoach" coach-player coach-model visible="false" position="0 -1.25 -3.5" scale="1 1 1"></a-entity>
@@ -54,8 +54,7 @@
         <div class="scan-copy">
         <span class="scan-status"><i></i> <span id="cameraStatus">正在啟動相機</span></span>
         <h2>掃描 AR 圖卡</h2>
-        <p id="cameraHelp">請允許相機權限，將 Hiro 圖卡完整對準框內。</p>
-        <a class="text-button marker-link" href="assets/hiro.png" target="_blank" rel="noopener">查看／列印 AR 圖卡</a>
+        <p id="cameraHelp">正式圖卡設定中，可先開啟本機示範。</p>
         <button id="demoMode" class="text-button" type="button">沒有圖卡？開啟本機示範</button>
         </div>
       </div>

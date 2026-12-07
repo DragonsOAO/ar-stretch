@@ -149,7 +149,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let level = 0;
   let demo = false;
   let sound = true;
-  let tracked = false;
+  let scanAccepted = false;
   const syncLoading = () => {
     $('modelProgress').value=modelState.percent;
     $('loadingPercent').textContent=`${modelState.percent}%`;
@@ -167,7 +167,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const video=document.getElementById('arjs-video');
     if (!video) return;
     $('cameraStage').prepend(video);
-    $('cameraStatus').textContent='相機已開啟，請對準 Hiro 圖卡';
+    $('cameraStatus').textContent='相機已開啟';
     const arSystem=document.querySelector('a-scene').systems.arjs;
     const source=arSystem?._arSession?.arSource;
     if(source) {
@@ -227,23 +227,22 @@ window.addEventListener('DOMContentLoaded', () => {
     speak(`${$('levelLabel').textContent}，${item.title}。${item.instruction}`);
   };
   const found = () => {
+    // The marker unlocks the activity once. Present the coach under the camera
+    // so AR.js markerLost cannot hide it when the user moves the card away.
+    $('demoCoach').setAttribute('visible',true);
     motion('idle');
     show('welcomePanel');
     $('safetyBadge').classList.remove('hidden');
-    $('progressLabel').textContent = '圖卡辨識成功';
-    speak('辨識成功，教練已經準備好了。');
+    $('progressLabel').textContent = demo ? '示範模式' : '圖卡辨識成功';
+    $('safetyBadge').textContent = demo ? '動作放慢，保持自然呼吸' : '辨識成功，可以移開圖卡';
+    speak(demo ? '教練已經準備好了。' : '辨識成功，可以移開圖卡。教練已經準備好了。');
   };
 
   $('arMarker').addEventListener('markerFound', () => {
-    tracked=true;
-    if(!demo) {
-      $('safetyBadge').textContent='已辨識圖卡，請保持圖卡在鏡頭內';
-      if (!$('scanGuide').classList.contains('hidden')) found();
+    if(!demo && !scanAccepted) {
+      scanAccepted=true;
+      found();
     }
-  });
-  $('arMarker').addEventListener('markerLost',() => {
-    tracked=false;
-    if(!demo) $('safetyBadge').textContent='圖卡離開鏡頭，請重新對準圖卡';
   });
   $('demoMode').addEventListener('click', () => { demo = true; $('cameraStage').classList.add('demo-mode'); $('demoCoach').setAttribute('visible', true); found(); });
   $('startButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
@@ -260,7 +259,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   $('restartButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
   $('finishBackButton').addEventListener('click', () => { level = 2; show('exercisePanel'); loadLevel(); });
-  $('exitButton').addEventListener('click', () => { demo=false; $('cameraStage').classList.remove('demo-mode'); show('scanGuide'); $('demoCoach').setAttribute('visible', false); $('safetyBadge').classList.add('hidden'); level = 0; updateProgress(); if(tracked) found(); });
+  $('exitButton').addEventListener('click', () => { demo=false; scanAccepted=false; $('cameraStage').classList.remove('demo-mode'); show('scanGuide'); $('demoCoach').setAttribute('visible', false); $('safetyBadge').classList.add('hidden'); level = 0; updateProgress(); });
   $('soundToggle').addEventListener('click', () => {
     sound = !sound; $('soundToggle').textContent = sound ? '🔊' : '🔇';
     $('soundToggle').setAttribute('aria-label', sound ? '關閉語音提示' : '開啟語音提示');
