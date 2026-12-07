@@ -30,7 +30,7 @@
 
     <section id="cameraStage" class="camera-stage">
       <!-- Image-marker tracking uses the camera, not device orientation sensors. -->
-      <a-scene embedded vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false; deviceMotionMessage:若要使用動作感測功能，請允許讀取手機方向感測器。; allowButtonText:允許; denyButtonText:暫不允許; cancelButtonText:關閉; httpsMessage:請透過安全的 HTTPS 網址開啟此網站。" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;">
+      <a-scene embedded xr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false; deviceMotionMessage:若要使用動作感測功能，請允許讀取手機方向感測器。; allowButtonText:允許; denyButtonText:暫不允許; cancelButtonText:關閉; httpsMessage:請透過安全的 HTTPS 網址開啟此網站。" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;">
         <a-marker id="arMarker" preset="hiro" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
           <a-entity id="markerCoach" gltf-model="url(assets/stretch-coach.glb)" coach-player scale="0.55 0.55 0.55" rotation="-90 0 0"></a-entity>
         </a-marker>
@@ -41,10 +41,12 @@
 
       <div id="scanGuide" class="scan-guide">
         <div class="scan-frame"><span></span><span></span><span></span><span></span></div>
+        <div class="scan-copy">
         <span class="scan-status"><i></i> 正在尋找圖卡</span>
         <h2>掃描 AR 圖卡</h2>
         <p>將圖卡平放，完整對準框內</p>
         <button id="demoMode" class="text-button" type="button">沒有圖卡？開啟本機示範</button>
+        </div>
       </div>
 
       <div id="safetyBadge" class="safety-badge hidden">動作放慢，保持自然呼吸</div>
