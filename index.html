@@ -29,11 +29,12 @@
     </section>
 
     <section id="cameraStage" class="camera-stage">
-      <a-scene embedded vr-mode-ui="enabled:false" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;">
+      <!-- Image-marker tracking uses the camera, not device orientation sensors. -->
+      <a-scene embedded vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false; deviceMotionMessage:若要使用動作感測功能，請允許讀取手機方向感測器。; allowButtonText:允許; denyButtonText:暫不允許; cancelButtonText:關閉; httpsMessage:請透過安全的 HTTPS 網址開啟此網站。" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;">
         <a-marker id="arMarker" preset="hiro" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
           <a-entity id="markerCoach" gltf-model="url(assets/stretch-coach.glb)" coach-player scale="0.55 0.55 0.55" rotation="-90 0 0"></a-entity>
         </a-marker>
-        <a-entity id="arCamera" camera>
+        <a-entity id="arCamera" camera look-controls="enabled:false" wasd-controls="enabled:false">
           <a-entity id="demoCoach" gltf-model="url(assets/stretch-coach.glb)" coach-player visible="false" position="0 -1.25 -3.5" scale="1 1 1"></a-entity>
         </a-entity>
       </a-scene>
