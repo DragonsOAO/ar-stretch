@@ -5,6 +5,50 @@ const exercises = [
   { title: '手掌張開與握拳', category: '手指與手部協調', instruction: '慢慢張開五指，再輕輕握拳。', motion: 'hands', duration: 6000 }
 ];
 
+// Fetch and decode once, then give each presentation its own skeleton/mixer.
+let sharedCoachPromise;
+const modelState = { percent: 0, ready: 0, error: false };
+function reportModelState() {
+  window.dispatchEvent(new CustomEvent('coach-load-state'));
+}
+function loadCoach() {
+  if (!sharedCoachPromise) sharedCoachPromise = new Promise((resolve,reject) => {
+    new THREE.GLTFLoader().load('assets/stretch-coach.glb', resolve, (event) => {
+      if (event.total) modelState.percent = Math.min(95,Math.round(event.loaded/event.total*95));
+      reportModelState();
+    }, reject);
+  });
+  return sharedCoachPromise;
+}
+function cloneCoach(source) {
+  const clone = source.clone(true);
+  const sourceNodes = [], cloneNodes = [];
+  source.traverse((node) => sourceNodes.push(node));
+  clone.traverse((node) => cloneNodes.push(node));
+  const mapping = new Map(sourceNodes.map((node,index) => [node,cloneNodes[index]]));
+  sourceNodes.forEach((node) => {
+    if (!node.isSkinnedMesh) return;
+    const target = mapping.get(node);
+    target.bind(new THREE.Skeleton(node.skeleton.bones.map((bone) => mapping.get(bone)),
+      node.skeleton.boneInverses.map((matrix) => matrix.clone())),node.bindMatrix.clone());
+  });
+  return clone;
+}
+AFRAME.registerComponent('coach-model', {
+  dependencies: ['coach-player'],
+  init() {
+    loadCoach().then((gltf) => {
+      const model=cloneCoach(gltf.scene);
+      model.animations=gltf.animations;
+      this.el.setObject3D('mesh',model);
+      this.el.emit('model-loaded',{format:'gltf',model});
+      modelState.ready += 1;
+      if(modelState.ready === 2) modelState.percent=100;
+      reportModelState();
+    }).catch(() => { modelState.error=true; reportModelState(); });
+  }
+});
+
 function part(parent, primitive, attrs) {
   const el = document.createElement(`a-${primitive}`);
   Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
@@ -105,6 +149,42 @@ window.addEventListener('DOMContentLoaded', () => {
   let level = 0;
   let demo = false;
   let sound = true;
+  let tracked = false;
+  const syncLoading = () => {
+    $('modelProgress').value=modelState.percent;
+    $('loadingPercent').textContent=`${modelState.percent}%`;
+    if(modelState.error) {
+      $('loadingTitle').textContent='人物載入失敗';
+      $('loadingMessage').textContent='請檢查網路連線後重試。';
+      $('retryLoading').classList.remove('hidden');
+    } else if(modelState.ready === 2) $('loadingScreen').classList.add('hidden');
+  };
+  window.addEventListener('coach-load-state',syncLoading);
+  $('retryLoading').addEventListener('click',() => location.reload());
+  syncLoading();
+
+  window.addEventListener('arjs-video-loaded',() => {
+    const video=document.getElementById('arjs-video');
+    if (!video) return;
+    $('cameraStage').prepend(video);
+    $('cameraStatus').textContent='相機已開啟，請對準 Hiro 圖卡';
+    const arSystem=document.querySelector('a-scene').systems.arjs;
+    const source=arSystem?._arSession?.arSource;
+    if(source) {
+      source.onResizeElement=() => {
+        const rect=$('cameraStage').getBoundingClientRect();
+        const ratio=(video.videoWidth || 640)/(video.videoHeight || 480);
+        const width=Math.max(rect.width,rect.height*ratio);
+        const height=width/ratio;
+        Object.assign(video.style,{width:`${width}px`,height:`${height}px`,marginLeft:`${(rect.width-width)/2}px`,marginTop:`${(rect.height-height)/2}px`});
+      };
+      source.onResizeElement();
+    }
+  });
+  window.addEventListener('camera-error',() => {
+    $('cameraStatus').textContent='相機尚未開啟';
+    $('cameraHelp').textContent='請允許相機權限，並使用 Safari 或 Chrome 開啟。也可以先體驗示範模式。';
+  });
 
   const show = (id) => {
     panels.forEach((name) => $(name).classList.toggle('hidden', name !== id));
@@ -154,8 +234,18 @@ window.addEventListener('DOMContentLoaded', () => {
     speak('辨識成功，教練已經準備好了。');
   };
 
-  $('arMarker').addEventListener('markerFound', () => { if (!demo && $('scanGuide').classList.contains('hidden') === false) found(); });
-  $('demoMode').addEventListener('click', () => { demo = true; $('demoCoach').setAttribute('visible', true); found(); });
+  $('arMarker').addEventListener('markerFound', () => {
+    tracked=true;
+    if(!demo) {
+      $('safetyBadge').textContent='已辨識圖卡，請保持圖卡在鏡頭內';
+      if (!$('scanGuide').classList.contains('hidden')) found();
+    }
+  });
+  $('arMarker').addEventListener('markerLost',() => {
+    tracked=false;
+    if(!demo) $('safetyBadge').textContent='圖卡離開鏡頭，請重新對準圖卡';
+  });
+  $('demoMode').addEventListener('click', () => { demo = true; $('cameraStage').classList.add('demo-mode'); $('demoCoach').setAttribute('visible', true); found(); });
   $('startButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
   $('replayButton').addEventListener('click', () => {
     const item = exercises[level - 1]; motion(item.motion); speak(`再示範一次。${item.instruction}`);
@@ -170,7 +260,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   $('restartButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
   $('finishBackButton').addEventListener('click', () => { level = 2; show('exercisePanel'); loadLevel(); });
-  $('exitButton').addEventListener('click', () => { show('scanGuide'); $('demoCoach').setAttribute('visible', false); $('safetyBadge').classList.add('hidden'); level = 0; updateProgress(); });
+  $('exitButton').addEventListener('click', () => { demo=false; $('cameraStage').classList.remove('demo-mode'); show('scanGuide'); $('demoCoach').setAttribute('visible', false); $('safetyBadge').classList.add('hidden'); level = 0; updateProgress(); if(tracked) found(); });
   $('soundToggle').addEventListener('click', () => {
     sound = !sound; $('soundToggle').textContent = sound ? '🔊' : '🔇';
     $('soundToggle').setAttribute('aria-label', sound ? '關閉語音提示' : '開啟語音提示');
