@@ -30,7 +30,8 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 a-scene { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; z-index: 1; }
 html, body { width: 100% !important; height: 100% !important; margin: 0 !important; }
 #arjs-video { position: absolute !important; z-index: 0 !important; max-width: none !important; }
-.camera-stage.demo-mode #arjs-video { visibility: hidden; }
+a-scene .a-canvas { opacity: 0; pointer-events: none; }
+.coach-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 #error-popup { display: none; }
 .loading-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; color: white; background: #09262d; text-align: center; }
 .loading-content { width: min(100%, 390px); }

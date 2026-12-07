@@ -63,6 +63,24 @@ AFRAME.registerComponent('coach-player', {
     this.el.addEventListener('model-loaded', (event) => {
       this.clips = event.detail.model.animations;
       this.mixer = new THREE.AnimationMixer(event.detail.model);
+      if (this.el.id === 'demoCoach') {
+        // Keep presentation projection independent of AR.js camera calibration.
+        this.displayScene = new THREE.Scene();
+        this.displayScene.add(event.detail.model);
+        this.displayScene.add(new THREE.HemisphereLight(0xffffff,0x71858a,2));
+        const key = new THREE.DirectionalLight(0xffffff,2.5);
+        key.position.set(-2,4,5);
+        this.displayScene.add(key);
+        this.displayCamera = new THREE.PerspectiveCamera(35,1,.1,100);
+        this.displayCamera.position.set(0,.9,3.3);
+        this.displayCamera.lookAt(0,.9,0);
+        this.displayRenderer = new THREE.WebGLRenderer({alpha:true,antialias:true});
+        this.displayRenderer.setPixelRatio(Math.min(devicePixelRatio || 1,2));
+        this.displayRenderer.setClearColor(0x000000,0);
+        this.displayRenderer.outputColorSpace=THREE.SRGBColorSpace;
+        this.displayRenderer.domElement.className='coach-canvas';
+        document.getElementById('cameraStage').appendChild(this.displayRenderer.domElement);
+      }
       this.playClip(this.clipName);
     });
   },
@@ -84,11 +102,30 @@ AFRAME.registerComponent('coach-player', {
   },
   tick(time, delta) {
     if (this.mixer) this.mixer.update(Math.min(delta, 100)/1000);
-    if (this.el.id === 'demoCoach') {
-      const alpha = 1-Math.exp(-delta/350);
-      const size = this.detail ? 1.55 : 1;
-      this.el.object3D.scale.lerp(new THREE.Vector3(size,size,size),alpha);
-      this.el.object3D.position.lerp(new THREE.Vector3(0,this.detail ? -1.6 : -1.25,this.detail ? -3 : -3.5),alpha);
+    if (this.displayRenderer) {
+      const stage=document.getElementById('cameraStage').getBoundingClientRect();
+      const card=document.getElementById('controlCard');
+      const cardTop=card.classList.contains('hidden') ? stage.bottom-16 : card.getBoundingClientRect().top-12;
+      const top=Math.min(155,stage.height*.23);
+      const bottom=Math.max(top+80,cardTop-stage.top);
+      const height=Math.max(1,bottom-top);
+      if(this.displayWidth!==stage.width || this.displayHeight!==stage.height) {
+        this.displayRenderer.setSize(stage.width,stage.height,false);
+        this.displayWidth=stage.width;this.displayHeight=stage.height;
+      }
+      this.displayCamera.aspect=stage.width/height;
+      this.displayCamera.updateProjectionMatrix();
+      const distance=Math.max(this.detail?2.45:3.3,(this.detail?1:1.6)/(2*Math.tan(35*Math.PI/360)*this.displayCamera.aspect));
+      const alpha=1-Math.exp(-delta/300);
+      const targetY=this.detail?1.12:.9;
+      this.displayCamera.position.lerp(new THREE.Vector3(0,targetY,distance),alpha);
+      this.displayCamera.lookAt(0,this.displayCamera.position.y,0);
+      this.displayRenderer.setViewport(0,0,stage.width,stage.height);
+      this.displayRenderer.clear();
+      if(this.el.getAttribute('visible')) {
+        this.displayRenderer.setViewport(0,stage.height-bottom,stage.width,height);
+        this.displayRenderer.render(this.displayScene,this.displayCamera);
+      }
     }
   }
 });
@@ -150,6 +187,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let demo = false;
   let sound = true;
   let scanAccepted = false;
+  let cameraReady = false;
   const syncLoading = () => {
     $('modelProgress').value=modelState.percent;
     $('loadingPercent').textContent=`${modelState.percent}%`;
@@ -166,8 +204,10 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('arjs-video-loaded',() => {
     const video=document.getElementById('arjs-video');
     if (!video) return;
+    cameraReady = true;
     $('cameraStage').prepend(video);
     $('cameraStatus').textContent='相機已開啟';
+    if(!$('scanGuide').classList.contains('hidden')) $('safetyBadge').textContent='動作放慢，保持自然呼吸';
     const arSystem=document.querySelector('a-scene').systems.arjs;
     const source=arSystem?._arSession?.arSource;
     if(source) {
@@ -182,8 +222,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
   window.addEventListener('camera-error',() => {
+    cameraReady=false;
     $('cameraStatus').textContent='相機尚未開啟';
     $('cameraHelp').textContent='請允許相機權限，並使用 Safari 或 Chrome 開啟。也可以先體驗示範模式。';
+    $('safetyBadge').textContent='相機未開啟，目前顯示人物示範';
   });
 
   const show = (id) => {
@@ -234,7 +276,7 @@ window.addEventListener('DOMContentLoaded', () => {
     show('welcomePanel');
     $('safetyBadge').classList.remove('hidden');
     $('progressLabel').textContent = demo ? '示範模式' : '圖卡辨識成功';
-    $('safetyBadge').textContent = demo ? '動作放慢，保持自然呼吸' : '辨識成功，可以移開圖卡';
+    $('safetyBadge').textContent = demo ? (cameraReady ? '動作放慢，保持自然呼吸' : '相機尚未開啟，目前顯示人物示範') : '辨識成功，可以移開圖卡';
     speak(demo ? '教練已經準備好了。' : '辨識成功，可以移開圖卡。教練已經準備好了。');
   };
 
@@ -244,7 +286,7 @@ window.addEventListener('DOMContentLoaded', () => {
       found();
     }
   });
-  $('demoMode').addEventListener('click', () => { demo = true; $('cameraStage').classList.add('demo-mode'); $('demoCoach').setAttribute('visible', true); found(); });
+  $('demoMode').addEventListener('click', () => { demo = true; $('demoCoach').setAttribute('visible', true); found(); });
   $('startButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
   $('replayButton').addEventListener('click', () => {
     const item = exercises[level - 1]; motion(item.motion); speak(`再示範一次。${item.instruction}`);
