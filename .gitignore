@@ -1,0 +1,18 @@
+# Publish only project sources and the runtime model.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/styles.css
+!/app.js
+!/preview-server.mjs
+!/assets/
+/assets/*
+!/assets/stretch-coach.glb
+!/tools/
+/tools/*
+!/tools/build_ik_coach.py
+!/tools/build_final_lessons.py
+!/tools/add_celebration.py
+!/tools/render_animation_checks.py
+!/tools/verify_final_lessons.py

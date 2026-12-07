@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#081c22">
+  <title>銀髮伸展小教室</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+  <main class="app-shell" aria-live="polite">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">MOVE WITH CARE</p>
+        <h1>伸展小教室</h1>
+      </div>
+      <button id="soundToggle" class="icon-button" type="button" aria-label="關閉語音提示">🔊</button>
+    </header>
+
+    <section class="progress-wrap" aria-label="活動進度">
+      <div id="progressLabel" class="progress-label">準備開始</div>
+      <div class="progress-track"><span id="progressBar"></span></div>
+      <div id="stepDots" class="step-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section id="cameraStage" class="camera-stage">
+      <a-scene embedded vr-mode-ui="enabled:false" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;">
+        <a-marker id="arMarker" preset="hiro" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
+          <a-entity id="markerCoach" gltf-model="url(assets/stretch-coach.glb)" coach-player scale="0.55 0.55 0.55" rotation="-90 0 0"></a-entity>
+        </a-marker>
+        <a-entity id="arCamera" camera>
+          <a-entity id="demoCoach" gltf-model="url(assets/stretch-coach.glb)" coach-player visible="false" position="0 -1.25 -3.5" scale="1 1 1"></a-entity>
+        </a-entity>
+      </a-scene>
+
+      <div id="scanGuide" class="scan-guide">
+        <div class="scan-frame"><span></span><span></span><span></span><span></span></div>
+        <span class="scan-status"><i></i> 正在尋找圖卡</span>
+        <h2>掃描 AR 圖卡</h2>
+        <p>將圖卡平放，完整對準框內</p>
+        <button id="demoMode" class="text-button" type="button">沒有圖卡？開啟本機示範</button>
+      </div>
+
+      <div id="safetyBadge" class="safety-badge hidden">動作放慢，保持自然呼吸</div>
+    </section>
+
+    <section id="controlCard" class="control-card">
+      <div id="welcomePanel" class="panel hidden">
+        <span class="success-icon" aria-hidden="true">✓</span>
+        <div>
+          <p class="eyebrow">READY TO MOVE</p>
+          <h2>教練已準備好了</h2>
+          <p>今天有 3 個簡單的上肢伸展，每個動作都可以重播。</p>
+        </div>
+        <button id="startButton" class="primary-button" type="button">開始伸展</button>
+      </div>
+
+      <div id="exercisePanel" class="panel hidden">
+        <div class="exercise-heading">
+          <div><p id="levelLabel" class="eyebrow">第一關</p><h2 id="exerciseTitle">雙手向前抬舉</h2></div>
+          <span id="durationBadge" class="duration-badge">約 6 秒</span>
+        </div>
+        <p id="exerciseInstruction" class="instruction">緩慢向前抬起雙手，至舒適高度後再放下。</p>
+        <p id="exerciseCategory" class="exercise-category">肩部與上肢活動</p>
+        <div class="button-row exercise-actions">
+          <button id="backButton" class="secondary-button" type="button">上一步</button>
+          <button id="replayButton" class="secondary-button" type="button">重播示範</button>
+          <button id="completeButton" class="primary-button" type="button">我完成了</button>
+        </div>
+      </div>
+
+      <div id="finishPanel" class="panel finish-panel hidden">
+        <div class="celebration" aria-hidden="true">★</div>
+        <p class="eyebrow">三關完成</p>
+        <h2>做得很好，今天也有好好照顧自己！</h2>
+        <p>規律活動能幫助身體保持靈活。覺得不舒服時，請立即停止並休息。</p>
+        <div class="button-row">
+          <button id="finishBackButton" class="secondary-button" type="button">上一步</button>
+          <button id="restartButton" class="primary-button" type="button">重新開始</button>
+        </div>
+        <button id="exitButton" class="exit-button" type="button">結束活動</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
