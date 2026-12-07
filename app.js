@@ -60,6 +60,8 @@ AFRAME.registerComponent('coach-player', {
   init() {
     this.clipName = '待機動作';
     this.detail = false;
+    this.userZoom = 1.15;
+    this.userRotation = 0;
     this.el.addEventListener('model-loaded', (event) => {
       this.clips = event.detail.model.animations;
       this.mixer = new THREE.AnimationMixer(event.detail.model);
@@ -67,6 +69,7 @@ AFRAME.registerComponent('coach-player', {
         // Keep presentation projection independent of AR.js camera calibration.
         this.displayScene = new THREE.Scene();
         this.displayScene.add(event.detail.model);
+        this.displayModel = event.detail.model;
         this.displayScene.add(new THREE.HemisphereLight(0xffffff,0x71858a,2));
         const key = new THREE.DirectionalLight(0xffffff,2.5);
         key.position.set(-2,4,5);
@@ -115,11 +118,12 @@ AFRAME.registerComponent('coach-player', {
       }
       this.displayCamera.aspect=stage.width/height;
       this.displayCamera.updateProjectionMatrix();
-      const distance=Math.max(this.detail?2.45:3.3,(this.detail?1:1.6)/(2*Math.tan(35*Math.PI/360)*this.displayCamera.aspect));
+      const distance=Math.max(this.detail?2.45:3.3,(this.detail?1:1.6)/(2*Math.tan(35*Math.PI/360)*this.displayCamera.aspect))/this.userZoom;
       const alpha=1-Math.exp(-delta/300);
       const targetY=this.detail?1.12:.9;
       this.displayCamera.position.lerp(new THREE.Vector3(0,targetY,distance),alpha);
       this.displayCamera.lookAt(0,this.displayCamera.position.y,0);
+      this.displayModel.rotation.y += (this.userRotation-this.displayModel.rotation.y)*alpha;
       this.displayRenderer.setViewport(0,0,stage.width,stage.height);
       this.displayRenderer.clear();
       if(this.el.getAttribute('visible')) {
@@ -231,6 +235,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const show = (id) => {
     panels.forEach((name) => $(name).classList.toggle('hidden', name !== id));
     $('controlCard').classList.toggle('hidden', id === 'scanGuide');
+    $('coachGestures').classList.toggle('hidden',id === 'scanGuide');
   };
   const speak = (text) => {
     if (!sound || !('speechSynthesis' in window)) return;
@@ -257,7 +262,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   const loadLevel = () => {
     const item = exercises[level];
-    $('levelLabel').textContent = `第 ${level + 1} 關`;
+    $('levelLabel').textContent = `第 ${level + 1} 關 · ${item.category}`;
     $('exerciseTitle').textContent = item.title;
     $('exerciseCategory').textContent = item.category;
     $('exerciseInstruction').textContent = item.instruction;
@@ -279,6 +284,38 @@ window.addEventListener('DOMContentLoaded', () => {
     $('safetyBadge').textContent = demo ? (cameraReady ? '動作放慢，保持自然呼吸' : '相機尚未開啟，目前顯示人物示範') : '辨識成功，可以移開圖卡';
     speak(demo ? '教練已經準備好了。' : '辨識成功，可以移開圖卡。教練已經準備好了。');
   };
+
+  const surface=$('coachGestures');
+  const pointers=new Map();
+  let pinchDistance=0, pinchZoom=1;
+  const player=() => $('demoCoach').components['coach-player'];
+  const distance=() => {
+    const [a,b]=[...pointers.values()];
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  };
+  surface.addEventListener('pointerdown',(event) => {
+    if(event.pointerType==='mouse' && event.button!==0) return;
+    surface.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.size===2) { pinchDistance=distance(); pinchZoom=player().userZoom; }
+  });
+  surface.addEventListener('pointermove',(event) => {
+    const previous=pointers.get(event.pointerId);
+    if(!previous) return;
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.size===2 && pinchDistance>0) {
+      player().userZoom=Math.max(.6,Math.min(2.8,pinchZoom*distance()/pinchDistance));
+    } else if(pointers.size===1) player().userRotation+=(event.clientX-previous.x)*.012;
+  });
+  const release=(event) => { pointers.delete(event.pointerId); if(pointers.size<2) pinchDistance=0; };
+  surface.addEventListener('pointerup',release);
+  surface.addEventListener('pointercancel',release);
+  surface.addEventListener('lostpointercapture',release);
+  surface.addEventListener('dblclick',() => { player().userZoom=1.15; player().userRotation=0; });
+  surface.addEventListener('wheel',(event) => {
+    event.preventDefault();
+    player().userZoom=Math.max(.6,Math.min(2.8,player().userZoom*Math.exp(-event.deltaY*.0015)));
+  },{passive:false});
 
   $('arMarker').addEventListener('markerFound', () => {
     if(!demo && !scanAccepted) {
