@@ -47,8 +47,8 @@
 
     <section id="cameraStage" class="camera-stage">
       <!-- Image-marker tracking uses the camera, not device orientation sensors. -->
-      <a-scene embedded xr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;cameraParametersUrl:assets/camera_para.dat;">
-        <a-marker id="arMarker" type="pattern" url="assets/hiro.patt" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
+      <a-scene embedded xr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true" arjs="sourceType:webcam;debugUIEnabled:false;trackingMethod:best;patternRatio:0.845;cameraParametersUrl:assets/camera_para.dat;">
+        <a-marker id="arMarker" type="pattern" url="assets/ar-stretch.patt" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="3">
           <a-entity id="markerCoach" coach-player coach-model visible="false" scale="0.55 0.55 0.55"></a-entity>
         </a-marker>
         <a-entity id="arCamera" camera look-controls="enabled:false" wasd-controls="enabled:false">
@@ -61,7 +61,7 @@
         <div class="scan-copy">
         <span class="scan-status"><i></i> <span id="cameraStatus">正在啟動相機</span></span>
         <h2>掃描 AR 圖卡</h2>
-        <p id="cameraHelp">正式圖卡設定中，可先開啟本機示範。</p>
+        <p id="cameraHelp">請將「AR 伸展」圖卡完整放入框中，辨識一次即可移開。</p>
         <button id="demoMode" class="text-button" type="button">沒有圖卡？開啟本機示範</button>
         <button id="installApp" class="text-button install-link hidden" type="button">加入手機桌面</button>
         </div>

@@ -16,6 +16,8 @@
 !/assets/ARJS-LICENSE.txt
 !/assets/camera_para.dat
 !/assets/hiro.patt
+!/assets/ar-stretch.patt
+!/assets/ar-stretch-card.png
 !/assets/hiro.png
 !/assets/aframe-1.5.0.min.js
 !/assets/AFRAME-LICENSE.txt
@@ -33,3 +35,4 @@
 !/tools/optimize_model.py
 !/tools/straighten_first_lesson.py
 !/tools/create_app_icons.ps1
+!/tools/build_marker.ps1

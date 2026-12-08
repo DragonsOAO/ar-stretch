@@ -1,10 +1,10 @@
 /* global self, caches, fetch */
 const PREFIX = `ar-stretch:${new URL(self.registration.scope).pathname}:`;
-const CACHE = `${PREFIX}v1`;
+const CACHE = `${PREFIX}v2`;
 const FILES = [
   './', './index.html', './styles.css', './app.js', './pwa.js', './manifest.webmanifest',
   './assets/aframe-1.5.0.min.js', './assets/arjs-3.4.5.js',
-  './assets/stretch-coach.glb', './assets/camera_para.dat', './assets/hiro.patt',
+  './assets/stretch-coach.glb', './assets/camera_para.dat', './assets/ar-stretch.patt', './assets/ar-stretch-card.png',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png'
 ];
