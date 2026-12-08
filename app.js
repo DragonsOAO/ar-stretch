@@ -2,7 +2,8 @@
 const exercises = [
   { title: '雙手向前抬舉', category: '肩部與上肢活動', instruction: '緩慢向前抬起雙手，至舒適高度後放下。', motion: 'front', duration: 6000 },
   { title: '手肘彎曲伸直', category: '手肘活動與協調', instruction: '雙手慢慢彎曲靠近肩膀，再自然伸直。', motion: 'elbow', duration: 6000 },
-  { title: '手掌張開與握拳', category: '手指與手部協調', instruction: '慢慢張開五指，再輕輕握拳。', motion: 'hands', duration: 6000 }
+  { title: '手掌張開與握拳', category: '手指與手部協調', instruction: '慢慢張開五指，再輕輕握拳。', motion: 'hands', duration: 6000 },
+  { title: '伏地挺身', category: '胸部與上肢肌力', instruction: '雙手撐地，緩慢彎曲手肘降低身體，再推回起始位置。依能力練習，不勉強。', motion: 'pushup', duration: 3000 }
 ];
 
 // Fetch and decode once, then give each presentation its own skeleton/mixer.
@@ -100,7 +101,7 @@ AFRAME.registerComponent('coach-player', {
     } else this.current = next;
     this.current.reset().setLoop(THREE.LoopRepeat, Infinity);
     this.current.clampWhenFinished = true;
-    this.current.setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    this.current.setEffectiveTimeScale(name === '伏地挺身' ? .6 : 1).setEffectiveWeight(1).play();
     if (previous) this.current.crossFadeFrom(previous, .55, false);
   },
   tick(time, delta) {
@@ -125,10 +126,12 @@ AFRAME.registerComponent('coach-player', {
       this.displayCamera.projectionMatrixInverse.copy(this.displayCamera.projectionMatrix).invert();
       const distance=Math.max(this.detail?2.45:3.3,(this.detail?1:1.6)/(2*Math.tan(35*Math.PI/360)*this.displayCamera.aspect))/this.userZoom;
       const alpha=1-Math.exp(-delta/300);
-      const targetY=this.detail?1.12:.9;
+      const floorExercise=this.clipName === '伏地挺身';
+      const targetY=floorExercise?1.6:this.detail?1.12:.9;
       this.displayCamera.position.lerp(new THREE.Vector3(0,targetY,distance),alpha);
-      this.displayCamera.lookAt(0,this.displayCamera.position.y,0);
-      this.displayModel.rotation.y += (this.userRotation-this.displayModel.rotation.y)*alpha;
+      this.lookHeight = (this.lookHeight ?? .9) + ((floorExercise?.4:targetY)-(this.lookHeight ?? .9))*alpha;
+      this.displayCamera.lookAt(0,this.lookHeight,0);
+      this.displayModel.rotation.y += (this.userRotation+(floorExercise?.9:0)-this.displayModel.rotation.y)*alpha;
       this.displayRenderer.setViewport(0,0,stage.width,stage.height);
       this.displayRenderer.clear();
       if(this.el.getAttribute('visible')) {
@@ -249,7 +252,7 @@ window.addEventListener('DOMContentLoaded', () => {
     speechSynthesis.speak(utterance);
   };
   const coaches = () => [$('markerCoach'), $('demoCoach')].filter(Boolean);
-  const clipNames = { idle: '待機動作', front: '雙手向前抬舉', elbow: '手肘彎曲伸直', hands: '手掌張開與握拳', celebrate: '完成慶祝' };
+  const clipNames = { idle: '待機動作', front: '雙手向前抬舉', elbow: '手肘彎曲伸直', hands: '手掌張開與握拳', pushup: '伏地挺身', celebrate: '完成慶祝' };
   const motion = (name) => coaches().forEach((coach) => {
     if (coach.id === 'demoCoach') {
       coach.components['coach-player'].detail = name === 'hands';
@@ -259,9 +262,9 @@ window.addEventListener('DOMContentLoaded', () => {
     coach.components['coach-player'].playClip(clip);
   });
   const updateProgress = (finished = false) => {
-    const value = finished ? 100 : level * 33.33;
+    const value = finished ? 100 : level / exercises.length * 100;
     $('progressBar').style.width = `${value}%`;
-    $('progressLabel').textContent = finished ? '活動完成' : level ? `第 ${level} 關，共 3 關` : '準備開始';
+    $('progressLabel').textContent = finished ? '活動完成' : level ? `第 ${level} 關，共 ${exercises.length} 關` : '準備開始';
     [...$('stepDots').children].forEach((dot, index) => dot.classList.toggle('active', finished || index < level));
   };
   const loadLevel = () => {
@@ -285,8 +288,8 @@ window.addEventListener('DOMContentLoaded', () => {
     show('welcomePanel');
     $('safetyBadge').classList.remove('hidden');
     $('progressLabel').textContent = demo ? '示範模式' : '圖卡辨識成功';
-    $('safetyBadge').textContent = demo ? (cameraReady ? '動作放慢，保持自然呼吸' : '相機尚未開啟，目前顯示人物示範') : '辨識成功，可以移開圖卡';
-    speak(demo ? '教練已經準備好了。' : '辨識成功，可以移開圖卡。教練已經準備好了。');
+    $('safetyBadge').textContent = demo && !cameraReady ? '相機尚未開啟，目前顯示人物示範' : '動作放慢，保持自然呼吸';
+    speak('教練已經準備好了。');
   };
 
   const surface=$('coachGestures');
@@ -338,7 +341,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   $('completeButton').addEventListener('click', () => {
       if (level < exercises.length) loadLevel();
-      else { show('finishPanel'); updateProgress(true); motion('celebrate'); speak('恭喜完成三個伸展動作，做得很好。'); }
+      else { show('finishPanel'); updateProgress(true); motion('celebrate'); speak('恭喜完成四個動作，做得很好。'); }
   });
   $('restartButton').addEventListener('click', () => { level = 0; show('exercisePanel'); loadLevel(); });
   $('finishBackButton').addEventListener('click', () => { level = 2; show('exercisePanel'); loadLevel(); });

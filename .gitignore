@@ -36,3 +36,4 @@
 !/tools/straighten_first_lesson.py
 !/tools/create_app_icons.ps1
 !/tools/build_marker.ps1
+!/tools/finalize_pushup.py

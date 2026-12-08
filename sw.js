@@ -1,6 +1,6 @@
 /* global self, caches, fetch */
 const PREFIX = `ar-stretch:${new URL(self.registration.scope).pathname}:`;
-const CACHE = `${PREFIX}v2`;
+const CACHE = `${PREFIX}v3`;
 const FILES = [
   './', './index.html', './styles.css', './app.js', './pwa.js', './manifest.webmanifest',
   './assets/aframe-1.5.0.min.js', './assets/arjs-3.4.5.js',

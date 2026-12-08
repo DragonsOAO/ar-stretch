@@ -17,7 +17,7 @@ def point(name):
     return arm.matrix_world @ arm.pose.bones['mixamorig:'+name].head
 def snapshot():
     return {b.name:arm.matrix_world @ b.head for b in arm.pose.bones}
-assert set(a.name for a in bpy.data.actions)=={'待機動作','雙手向前抬舉','手肘彎曲伸直','手掌張開與握拳','完成慶祝'}
+assert set(a.name for a in bpy.data.actions)=={'待機動作','雙手向前抬舉','手肘彎曲伸直','手掌張開與握拳','伏地挺身','完成慶祝'}
 for name in ('雙手向前抬舉','手肘彎曲伸直','手掌張開與握拳'):
     select(name,1); start=snapshot()
     if name=='雙手向前抬舉':
