@@ -96,6 +96,20 @@ node preview-server.mjs
 
 ## 部署與維護
 
+### Android APK
+
+`android/` 提供原生 WebView 容器，將網站、模型與圖卡一起打包，可離線開啟四關示範。支援 Android 8.0 以上，第一次開啟會要求相機權限；不授權時仍可使用人物示範。
+
+Windows 已安裝 Android Studio（含 JBR）、Android SDK Platform 35 與 Build Tools 35.0.0 時，執行：
+
+```powershell
+./tools/build_apk.ps1
+```
+
+輸出位置為 `output/android/AR-Stretch-1.0.apk`。此為自行簽署的本機安裝版本，尚未完成 Android 實機測試。簽署金鑰保留在本機輸出資料夾，不納入儲存庫；正式發佈應另行管理發佈金鑰。
+
+### GitHub Pages
+
 本專案為純靜態網站，可使用 GitHub Pages 部署。相機功能需要 HTTPS 或同機 localhost 安全環境。
 
 更新介面、模型或圖卡時，請同步調整 `sw.js` 的快取版本及資源清單。既有桌面 App 若顯示舊版，可連網關閉後重新開啟，待更新資源載入。
